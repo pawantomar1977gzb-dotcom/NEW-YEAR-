@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Happy New Year ❤️</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  margin:0;
+  background:black;
+  overflow:hidden;
+  font-family:"Times New Roman",serif;
+  color:white;
+  text-align:center;
+}
+
+/* TAP */
+#tap{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  font-size:32px;
+  cursor:pointer;
+  animation:blink 1.5s infinite;
+  z-index:10;
+}
+@keyframes blink{50%{opacity:.4;}}
+
+/* FLOWERS */
+.flower{
+  position:absolute;
+  display:none;
+}
+
+#f2,#f3{
+  width:180px;
+  bottom:-300px;
+}
+#f2{left:22%;}
+#f3{right:22%;}
+
+#f1{
+  width:240px;
+  left:50%;
+  bottom:-300px;
+  transform:translateX(-50%);
+  cursor:pointer;
+}
+
+/* RISE + SWING */
+.riseLeft{animation:riseLeft 2.5s ease-out forwards;}
+.riseRight{animation:riseRight 2.5s ease-out forwards;}
+
+@keyframes riseLeft{
+  0%{bottom:-300px;transform:rotate(-10deg);}
+  60%{bottom:42%;transform:rotate(10deg);}
+  100%{bottom:40%;transform:rotate(0deg);}
+}
+@keyframes riseRight{
+  0%{bottom:-300px;transform:rotate(10deg);}
+  60%{bottom:42%;transform:rotate(-10deg);}
+  100%{bottom:40%;transform:rotate(0deg);}
+}
+
+/* TEXT */
+#text{
+  display:none;
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  z-index:10;
+}
+#text h1{font-size:48px;}
+#text p{font-size:24px;}
+
+/* PETALS */
+.petal{
+  position:fixed;
+  width:30px;
+  pointer-events:none;
+}
+
+/* FIREWORK */
+.firework{
+  position:fixed;
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  pointer-events:none;
+}
+</style>
+</head>
+
+<body>
+
+<div id="tap">tap ✨</div>
+
+<img id="f2" class="flower" src="flower2.png">
+<img id="f3" class="flower" src="flower3.png">
+<img id="f1" class="flower" src="flower1.png">
+
+<div id="text">
+  <h1>Happy New Year my love ❤️</h1>
+  <p>I love youuu soo much 💖✨</p>
+</div>
+
+<audio id="music" src="music.mp3" preload="auto"></audio>
+
+<script>
+const petals=["petal1.png","petal2.png","petal3.png"];
+let stage=0;
+
+const tap=document.getElementById("tap");
+const f1=document.getElementById("f1");
+const f2=document.getElementById("f2");
+const f3=document.getElementById("f3");
+const text=document.getElementById("text");
+const music=document.getElementById("music");
+
+/* 🔑 NETLIFY AUDIO UNLOCK (DO NOT REMOVE) */
+document.body.addEventListener("click",()=>{
+  music.play().catch(()=>{});
+  music.pause();
+},{once:true});
+
+/* TAP */
+tap.onclick=()=>{
+  if(stage!==0) return;
+  stage=1;
+  tap.remove();
+
+  setTimeout(()=>{
+    f2.style.display=f3.style.display="block";
+    f2.classList.add("riseLeft");
+    f3.classList.add("riseRight");
+  },5000);
+
+  setTimeout(()=>{
+    explodeFrom(f2,220);
+    explodeFrom(f3,220);
+
+    /* 🎵 MUSIC STARTS AFTER FIRST BLAST */
+    music.currentTime=0;
+    music.play();
+
+    f2.remove();
+    f3.remove();
+  },8000);
+
+  setTimeout(()=>{
+    f1.style.display="block";
+    f1.style.bottom="40%";
+  },11000);
+};
+
+/* FLOWER 1 TAP */
+f1.onclick=()=>{
+  if(stage!==1) return;
+  stage=2;
+
+  explodeFrom(f1,300);
+  f1.remove();
+
+  setTimeout(()=>{
+    text.style.display="block";
+    startRain();
+    startFireworks();
+  },800);
+};
+
+/* RADIAL EXPLOSION */
+function explodeFrom(el,count){
+  const r=el.getBoundingClientRect();
+  const cx=r.left+r.width/2;
+  const cy=r.top+r.height/2;
+
+  for(let i=0;i<count;i++){
+    const p=document.createElement("img");
+    p.src=petals[Math.floor(Math.random()*3)];
+    p.className="petal";
+    p.style.left=cx+"px";
+    p.style.top=cy+"px";
+
+    const x=(Math.random()-0.5)*2200;
+    const y=(Math.random()-0.5)*2200;
+    const d=2.5+Math.random()*1.5;
+
+    p.animate([
+      {transform:"translate(0,0)",opacity:1},
+      {transform:`translate(${x}px,${y}px) rotate(720deg)`,opacity:0}
+    ],{duration:d*1000,easing:"ease-out"});
+
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),d*1000);
+  }
+}
+
+/* PETAL RAIN */
+function startRain(){
+  setInterval(()=>{
+    const p=document.createElement("img");
+    p.src=petals[Math.floor(Math.random()*3)];
+    p.className="petal";
+    p.style.left=Math.random()*100+"vw";
+    p.style.top="-60px";
+
+    const d=7+Math.random()*5;
+    p.animate([
+      {transform:"translateY(0)",opacity:1},
+      {transform:`translateY(120vh) rotate(360deg)`,opacity:0}
+    ],{duration:d*1000,easing:"linear"});
+
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),d*1000);
+  },250);
+}
+
+/* FIREWORKS */
+function startFireworks(){
+  setInterval(()=>{
+    const cx=Math.random()*window.innerWidth;
+    const cy=Math.random()*window.innerHeight*0.4;
+
+    for(let i=0;i<40;i++){
+      const f=document.createElement("div");
+      f.className="firework";
+      f.style.left=cx+"px";
+      f.style.top=cy+"px";
+      f.style.background=`hsl(${Math.random()*360},100%,60%)`;
+
+      const x=(Math.random()-0.5)*600;
+      const y=(Math.random()-0.5)*600;
+
+      f.animate([
+        {transform:"translate(0,0)",opacity:1},
+        {transform:`translate(${x}px,${y}px)`,opacity:0}
+      ],{duration:1200,easing:"ease-out"});
+
+      document.body.appendChild(f);
+      setTimeout(()=>f.remove(),1200);
+    }
+  },2000);
+}
+</script>
+
+</body>
+</html>
+
